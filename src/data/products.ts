@@ -1,6 +1,13 @@
-export type ProductBrand = "APC" | "KPR";
+export type ProductBrand = "APC" | "KPR" | "HDR";
 export type CarMaker = "Hyundai" | "Kia" | "GM Daewoo";
 export type FuelType = "Diesel" | "Gasoline" | "LPI";
+
+export const SIZE_FILTER_OPTIONS = [
+  { value: "all", label: "All Sizes" },
+  { value: "STD", label: "STD" },
+  { value: "+0.25", label: "+0.25 mm" },
+  { value: "+0.50", label: "+0.50 mm" },
+] as const;
 
 export interface ProductItem {
   id: string;
@@ -26,6 +33,9 @@ export interface ProductItem {
   imageBg?: "dark" | "light";
   summary: string;
   highlights: string[];
+  setContents?: string;
+  coatingNote?: string;
+  availabilityNote?: string;
 }
 
 export const PRODUCTS: ProductItem[] = [
@@ -58,6 +68,9 @@ export const PRODUCTS: ProductItem[] = [
       "Precision CNC crown bowl for CRDi combustion",
       "Supplied with precision-ground wrist pins",
     ],
+    setContents: "Piston + matched wrist pin (snap rings per OEM spec); KPR ring set sold separately",
+    coatingNote: "Skirt finish & crown laser mark (APC / Size / MADE IN KOREA)",
+    availabilityNote: "Check current stock per size (STD / +0.25 / +0.50 mm)",
   },
   {
     id: "d4ha-apc-hyundai",
@@ -88,6 +101,9 @@ export const PRODUCTS: ProductItem[] = [
       "Internal cooling gallery architecture",
       "Tight weight-matched tolerances per cylinder set",
     ],
+    setContents: "Piston + matched wrist pin (snap rings per OEM spec); ring set separate",
+    coatingNote: "Laser-etched crown identification (APC / Size / MADE IN KOREA)",
+    availabilityNote: "Check current stock per size (STD / +0.25 / +0.50 mm)",
   },
   {
     id: "d4hb-kpr-hyundai",
@@ -117,6 +133,9 @@ export const PRODUCTS: ProductItem[] = [
       "Stable tension retention under thermal load",
       "Reduced friction profile for clean cylinder sealing",
     ],
+    setContents: "Full ring set ordered by Top / 2nd / Oil ring dimensions",
+    coatingNote: "Nitrided top compression ring surface treatment",
+    availabilityNote: "Check current stock per size (STD / +0.25 / +0.50 mm)",
   },
   {
     id: "g4kd-apc-hyundai",
@@ -147,6 +166,9 @@ export const PRODUCTS: ProductItem[] = [
       "CNC-profiled ovality for thermal expansion",
       "Supplied with precision-ground wrist pins",
     ],
+    setContents: "Piston + matched wrist pin (ring set ordered separately)",
+    coatingNote: "Graphite skirt coating; laser-etched APC origin mark",
+    availabilityNote: "Check current stock per size (STD / +0.25 / +0.50 mm)",
   },
   {
     id: "g4na-kpr-hyundai",
@@ -176,6 +198,9 @@ export const PRODUCTS: ProductItem[] = [
       "Three-piece oil control ring assembly",
       "Full OEM groove dimensional compatibility",
     ],
+    setContents: "Top / 2nd / 3-piece oil control ring set",
+    coatingNote: "PVD-treated top compression ring",
+    availabilityNote: "Check current stock per size (STD / +0.25 / +0.50 mm)",
   },
   {
     id: "l4ka-apc-hyundai",
@@ -206,6 +231,9 @@ export const PRODUCTS: ProductItem[] = [
       "Precision CNC skirt profile and pin bore alignment",
       "Engineered for high-mileage fleet reliability",
     ],
+    setContents: "Piston + matched wrist pin (ring set ordered separately)",
+    coatingNote: "Laser-etched APC mark & size grade",
+    availabilityNote: "STD & +0.50 mm featured; inquire for other oversize requests",
   },
   {
     id: "d4fa-apc-kia",
@@ -234,8 +262,10 @@ export const PRODUCTS: ProductItem[] = [
     highlights: [
       "Hard-anodized combustion edge tolerance",
       "Precision pin bore alignment",
-      "Direct factory inspection on every batch",
+      "Direct dimensional inspection on every batch",
     ],
+    setContents: "Piston + matched wrist pin (ring set ordered separately)",
+    availabilityNote: "Check current stock per size (STD / +0.25 / +0.50 mm)",
   },
   {
     id: "d4ea-kpr-kia",
@@ -265,6 +295,9 @@ export const PRODUCTS: ProductItem[] = [
       "Scraper second ring reduces oil carryover",
       "Chrome-moly wear coating on top ring",
     ],
+    setContents: "Top / 2nd scraper / Oil control ring set",
+    coatingNote: "Chrome-moly wear coating on top ring",
+    availabilityNote: "Check current stock per size (STD / +0.25 / +0.50 mm)",
   },
   {
     id: "g4fc-apc-kia",
@@ -295,6 +328,8 @@ export const PRODUCTS: ProductItem[] = [
       "Strict dimensional tolerance across ring grooves",
       "Supplied with precision-ground wrist pins",
     ],
+    setContents: "Piston + matched wrist pin (ring set ordered separately)",
+    availabilityNote: "Check current stock per size (STD / +0.25 / +0.50 mm)",
   },
   {
     id: "g4kj-apc-kia",
@@ -325,6 +360,9 @@ export const PRODUCTS: ProductItem[] = [
       "Anti-scuff coating on skirt thrust faces",
       "Strict roundness and ring-groove flatness checks",
     ],
+    setContents: "Piston + matched wrist pin (ring set ordered separately)",
+    coatingNote: "Anti-scuff skirt coating",
+    availabilityNote: "Check current stock per size (STD / +0.25 / +0.50 mm)",
   },
   {
     id: "l6db-apc-kia",
@@ -355,6 +393,8 @@ export const PRODUCTS: ProductItem[] = [
       "Balanced V6 bank weight-matching standard",
       "Direct OEM wrist pin & snap ring fitment",
     ],
+    setContents: "Piston + matched wrist pin (snap rings per OEM spec)",
+    availabilityNote: "STD & +0.50 mm featured; inquire for other oversize requests",
   },
   {
     id: "d4cb-kpr-kia",
@@ -384,6 +424,9 @@ export const PRODUCTS: ProductItem[] = [
       "High wear resistance for commercial duty cycles",
       "Precision end-gap control across full set",
     ],
+    setContents: "Top keystone / 2nd / Oil control ring set",
+    coatingNote: "Commercial-duty wear-resistant top ring",
+    availabilityNote: "Matched ring set for D4CB engines; sold separately from APC piston",
   },
   {
     id: "z20s1-apc-gm",
@@ -414,6 +457,8 @@ export const PRODUCTS: ProductItem[] = [
       "CNC-machined ring groove flatness tolerance",
       "Full OEM dimensional interchangeability",
     ],
+    setContents: "Piston + matched wrist pin (ring set ordered separately)",
+    availabilityNote: "Check current stock per size (STD / +0.25 / +0.50 mm)",
   },
   {
     id: "f16d3-apc-gm",
@@ -444,6 +489,8 @@ export const PRODUCTS: ProductItem[] = [
       "Low-friction skirt surface finish",
       "Available in STD and oversize repair specs",
     ],
+    setContents: "Piston + matched wrist pin (ring set ordered separately)",
+    availabilityNote: "Check current stock per size (STD / +0.25 / +0.50 mm)",
   },
   {
     id: "a18xer-kpr-gm",
@@ -473,19 +520,40 @@ export const PRODUCTS: ProductItem[] = [
       "Thermal-resistant steel top compression ring",
       "Consistent oil scrape profile under high RPM",
     ],
+    setContents: "Top / 2nd / Oil control ring set",
+    coatingNote: "Thermal-resistant steel top compression ring",
+    availabilityNote: "Check current stock per size (STD / +0.25 / +0.50 mm)",
   },
 ];
+
+export function matchesSizeFilter(
+  oversizeOptions: string[],
+  size?: string
+): boolean {
+  if (!size || size.toLowerCase() === "all") return true;
+  const target = size.toLowerCase().replace(/\s+/g, "").replace("mm", "");
+  return oversizeOptions.some((opt) => {
+    const normalized = opt.toLowerCase().replace(/\s+/g, "").replace("mm", "");
+    return normalized === target || normalized.includes(target);
+  });
+}
 
 export function filterProducts(options: {
   q?: string;
   maker?: string;
   fuel?: string;
   brand?: string;
+  size?: string;
 }): ProductItem[] {
-  const query = options.q?.trim().toLowerCase() ?? "";
+  const rawQuery = options.q?.trim().toLowerCase() ?? "";
+  const tokens = rawQuery
+    .split(/\s+/)
+    .map((t) => t.trim())
+    .filter(Boolean);
   const maker = options.maker?.trim().toLowerCase() ?? "";
   const fuel = options.fuel?.trim().toLowerCase() ?? "";
   const brand = options.brand?.trim().toLowerCase() ?? "";
+  const size = options.size?.trim() ?? "";
 
   return PRODUCTS.filter((product) => {
     if (maker && maker !== "all") {
@@ -510,7 +578,13 @@ export function filterProducts(options: {
       }
     }
 
-    if (query) {
+    if (size && size.toLowerCase() !== "all") {
+      if (!matchesSizeFilter(product.oversizeOptions, size)) {
+        return false;
+      }
+    }
+
+    if (tokens.length > 0) {
       const haystack = [
         product.name,
         product.sku,
@@ -519,14 +593,20 @@ export function filterProducts(options: {
         product.engineCode,
         product.fuelType,
         product.oemNumber,
+        product.boreSizeMm,
         ...product.altOemNumbers,
         ...product.applications,
+        ...product.oversizeOptions,
       ]
         .join(" ")
         .toLowerCase();
-      if (!haystack.includes(query)) {
-        return false;
-      }
+
+      const haystackCompact = haystack.replace(/[-\s]/g, "");
+      return tokens.every((token) => {
+        if (haystack.includes(token)) return true;
+        const compactToken = token.replace(/[-\s]/g, "");
+        return compactToken.length >= 2 && haystackCompact.includes(compactToken);
+      });
     }
 
     return true;
@@ -535,4 +615,33 @@ export function filterProducts(options: {
 
 export function getProductById(id: string): ProductItem | undefined {
   return PRODUCTS.find((p) => p.id === id);
+}
+
+export function getMatchedCounterpart(product: ProductItem): ProductItem | undefined {
+  if (product.brand === "APC") {
+    return PRODUCTS.find(
+      (p) => p.engineCode === product.engineCode && (p.brand === "KPR" || p.brand === "HDR")
+    );
+  }
+  return PRODUCTS.find(
+    (p) => p.engineCode === product.engineCode && p.brand === "APC"
+  );
+}
+
+export function parseRingDimensions(ringSpec: string): {
+  top: string;
+  second: string;
+  oil: string;
+} | null {
+  const parts = ringSpec
+    .replace(/mm/gi, "")
+    .split(/[×x]/i)
+    .map((s) => s.trim())
+    .filter(Boolean);
+  if (parts.length !== 3) return null;
+  return {
+    top: `${parts[0]} mm`,
+    second: `${parts[1]} mm`,
+    oil: `${parts[2]} mm`,
+  };
 }

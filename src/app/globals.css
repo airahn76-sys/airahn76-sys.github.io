@@ -16,7 +16,7 @@
   --color-cobalt-blue: #2563eb;
   --color-cobalt-blue-hover: #1d4ed8;
   --font-sans: var(--font-inter), "Inter", system-ui, -apple-system, sans-serif;
-  --font-display: var(--font-plus-jakarta), "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-display: var(--font-plus-jakarta), var(--font-inter), "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
 }
 
 :root {
@@ -36,12 +36,28 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
+html[lang="ru"] .font-display {
+  font-family: var(--font-inter), "Inter", system-ui, sans-serif;
+}
+
+html[lang="ar"] body,
+html[lang="ar"] .font-display {
+  font-family: var(--font-arabic), var(--font-inter), system-ui, sans-serif;
+}
+
 .font-display {
   font-family: var(--font-display);
 }
 
 .tabular-nums {
   font-variant-numeric: tabular-nums;
+}
+
+/* Keep OEM numbers, sizes, and phone numbers strictly LTR even in Arabic RTL mode */
+[dir="rtl"] .ltr-val {
+  direction: ltr;
+  unicode-bidi: isolate;
+  display: inline-block;
 }
 
 .no-scrollbar::-webkit-scrollbar {
@@ -53,7 +69,6 @@ body {
   scrollbar-width: none;
 }
 
-/* Subtle industrial engineering grid pattern */
 .bg-industrial-grid {
   background-image:
     linear-gradient(to right, rgba(148, 163, 184, 0.08) 1px, transparent 1px),
@@ -68,7 +83,6 @@ body {
   background-size: 32px 32px;
 }
 
-/* Thin precision scrollbar */
 ::-webkit-scrollbar {
   width: 8px;
   height: 8px;

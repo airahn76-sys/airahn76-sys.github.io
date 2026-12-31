@@ -1,13 +1,14 @@
 import type { Metadata } from "next";
-import { Inter, Plus_Jakarta_Sans } from "next/font/google";
+import { Inter, Plus_Jakarta_Sans, Noto_Sans_Arabic } from "next/font/google";
 import "./globals.css";
+import { Providers } from "@/components/Providers";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { FloatingContact } from "@/components/FloatingContact";
-import { COMPANY_INFO } from "@/data/site";
+import { COMPANY_INFO, SITE_URL } from "@/data/site";
 
 const inter = Inter({
-  subsets: ["latin"],
+  subsets: ["latin", "cyrillic"],
   variable: "--font-inter",
   display: "swap",
 });
@@ -18,20 +19,30 @@ const plusJakarta = Plus_Jakarta_Sans({
   display: "swap",
 });
 
+const notoArabic = Noto_Sans_Arabic({
+  subsets: ["arabic"],
+  weight: ["400", "500", "600", "700", "800"],
+  variable: "--font-arabic",
+  display: "swap",
+});
+
 export const metadata: Metadata = {
-  metadataBase: new URL("https://k-max.kr"),
+  metadataBase: new URL(SITE_URL),
   title: {
-    default: "K-MAX Co., Ltd. | Korean Engine Piston & Ring Specialist",
+    default: "K-MAX | APC Pistons & KPR Rings for Korean Engines",
     template: "%s | K-MAX Co., Ltd.",
   },
   description:
-    "South Korean manufacturer and global exporter of APC engine pistons & pins and KPR piston ring sets for Hyundai, Kia, and GM Daewoo vehicles.",
+    "K-MAX Co., Ltd. operates APC Pistons (Made in Korea), supplies KPR piston rings (Korea), and backs its own HDR piston ring brand for additional models and oversizes — STD, +0.25 mm, +0.50 mm.",
   keywords: [
     "K-MAX",
-    "APC piston",
+    "APC Pistons",
     "KPR piston rings",
-    "Korean engine piston manufacturer",
-    "Hyundai piston",
+    "HDR piston rings",
+    "Korean engine piston",
+    "поршни для корейских авто",
+    "مكابس سيارات كورية",
+    "Hyundai piston oversize",
     "Kia piston rings",
     "GM Daewoo piston",
   ],
@@ -39,9 +50,9 @@ export const metadata: Metadata = {
     type: "website",
     locale: "en_US",
     siteName: "K-MAX Co., Ltd.",
-    title: "K-MAX Co., Ltd. | Korean Engine Piston & Ring Specialist",
+    title: "K-MAX | APC Pistons for High-Demand Korean Engines",
     description:
-      "100% Made in Korea. Factory-direct APC engine pistons & pins and KPR piston ring sets for Hyundai, Kia, and GM Daewoo models worldwide.",
+      "K-MAX operates the APC Pistons brand and supplies KPR piston ring sets for legacy & export-volume Hyundai, Kia, and GM Daewoo engines in STD, +0.25, and +0.50 mm.",
     images: [
       {
         url: "/images/kmax-hero-bg.jpg",
@@ -53,9 +64,9 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "K-MAX Co., Ltd. | Korean Engine Piston & Ring Specialist",
+    title: "K-MAX | APC Pistons for High-Demand Korean Engines",
     description:
-      "Factory-direct APC engine pistons and KPR piston ring sets manufactured in South Korea.",
+      "Aftermarket APC pistons and KPR piston ring sets for Hyundai, Kia, and GM Daewoo engines — STD, +0.25 mm, +0.50 mm.",
     images: ["/images/kmax-hero-bg.jpg"],
   },
 };
@@ -64,8 +75,8 @@ const organizationJsonLd = {
   "@context": "https://schema.org",
   "@type": "Organization",
   name: COMPANY_INFO.name,
-  url: "https://k-max.kr",
-  logo: "https://k-max.kr/images/kmax-logo-mark.png",
+  url: SITE_URL,
+  logo: `${SITE_URL}/images/kmax-logo-mark.png`,
   email: COMPANY_INFO.email,
   telephone: COMPANY_INFO.tel,
   faxNumber: COMPANY_INFO.fax,
@@ -76,8 +87,11 @@ const organizationJsonLd = {
     addressCountry: "KR",
   },
   brand: [
-    { "@type": "Brand", name: "APC" },
-    { "@type": "Brand", name: "KPR" },
+    {
+      "@type": "Brand",
+      name: "APC Pistons",
+      description: "K-MAX Co., Ltd.’s Korean engine piston brand",
+    },
   ],
 };
 
@@ -87,7 +101,11 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${inter.variable} ${plusJakarta.variable}`}>
+    <html
+      lang="en"
+      dir="ltr"
+      className={`${inter.variable} ${plusJakarta.variable} ${notoArabic.variable}`}
+    >
       <body className="flex min-h-screen flex-col bg-white text-slate-900">
         <script
           type="application/ld+json"
@@ -95,10 +113,12 @@ export default function RootLayout({
             __html: JSON.stringify(organizationJsonLd),
           }}
         />
-        <Navbar />
-        <main className="flex-1">{children}</main>
-        <Footer />
-        <FloatingContact />
+        <Providers>
+          <Navbar />
+          <main className="flex-1">{children}</main>
+          <Footer />
+          <FloatingContact />
+        </Providers>
       </body>
     </html>
   );

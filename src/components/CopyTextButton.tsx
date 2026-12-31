@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import { Check, Copy } from "lucide-react";
+import { useLang } from "@/components/Providers";
 
 interface CopyTextButtonProps {
   value: string;
@@ -12,11 +13,15 @@ interface CopyTextButtonProps {
 
 export function CopyTextButton({
   value,
-  label = "Copy",
+  label,
   compact = false,
   className = "",
 }: CopyTextButtonProps) {
+  const { t } = useLang();
   const [copied, setCopied] = useState(false);
+
+  const resolvedLabel = label ?? t("Copy", "Копировать", "نسخ");
+  const copiedLabel = t("Copied", "Скопировано", "تم النسخ");
 
   const handleCopy = async () => {
     try {
@@ -24,7 +29,6 @@ export function CopyTextButton({
       setCopied(true);
       setTimeout(() => setCopied(false), 1600);
     } catch {
-      // Fallback for restricted clipboard contexts
       const textarea = document.createElement("textarea");
       textarea.value = value;
       textarea.style.position = "fixed";
@@ -45,8 +49,8 @@ export function CopyTextButton({
     <button
       type="button"
       onClick={handleCopy}
-      title={copied ? "Copied!" : `Copy ${value}`}
-      aria-label={copied ? `Copied ${value}` : `Copy ${value}`}
+      title={copied ? copiedLabel : `${resolvedLabel}: ${value}`}
+      aria-label={copied ? `${copiedLabel} ${value}` : `${resolvedLabel} ${value}`}
       className={`inline-flex shrink-0 items-center gap-1 rounded-md border transition-colors ${
         compact ? "px-1.5 py-0.5 text-[10px]" : "px-2 py-1 text-[11px]"
       } font-semibold ${
@@ -58,12 +62,12 @@ export function CopyTextButton({
       {copied ? (
         <>
           <Check className="h-3 w-3" />
-          <span>Copied</span>
+          <span>{copiedLabel}</span>
         </>
       ) : (
         <>
           <Copy className="h-3 w-3" />
-          {!compact && <span>{label}</span>}
+          {!compact && <span>{resolvedLabel}</span>}
         </>
       )}
     </button>

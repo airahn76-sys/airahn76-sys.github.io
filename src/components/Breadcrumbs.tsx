@@ -27,7 +27,7 @@ export function Breadcrumbs({
             <li key={item.label} className="inline-flex items-center gap-1.5">
               {index > 0 && (
                 <ChevronRight
-                  className={`h-3 w-3 shrink-0 ${
+                  className={`h-3 w-3 shrink-0 rtl:rotate-180 ${
                     theme === "dark" ? "text-slate-600" : "text-slate-300"
                   }`}
                 />

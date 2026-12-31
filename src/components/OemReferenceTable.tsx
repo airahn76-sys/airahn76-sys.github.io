@@ -2,35 +2,35 @@
 
 import React, { useMemo, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, Search, X } from "lucide-react";
-import { PRODUCTS } from "@/data/products";
+import { ArrowRight, Check, Plus, Search, X } from "lucide-react";
+import { filterProducts, PRODUCTS, SIZE_FILTER_OPTIONS } from "@/data/products";
 import { CopyTextButton } from "@/components/CopyTextButton";
+import { useLang, useQuoteList } from "@/components/Providers";
 
 export function OemReferenceTable() {
+  const { t } = useLang();
+  const { addItem, hasProductOem } = useQuoteList();
   const [query, setQuery] = useState("");
   const [maker, setMaker] = useState<"all" | "hyundai" | "kia" | "gm-daewoo">("all");
   const [brand, setBrand] = useState<"all" | "APC" | "KPR">("all");
+  const [size, setSize] = useState<string>("all");
 
-  const rows = useMemo(() => {
+  const rows = useMemo(
+    () =>
+      filterProducts({
+        q: query,
+        maker,
+        brand: brand === "all" ? "all" : brand.toLowerCase(),
+        size,
+      }),
+    [query, maker, brand, size]
+  );
+
+  const isExactMatch = (oem: string, engine: string) => {
     const q = query.trim().toLowerCase();
-    return PRODUCTS.filter((item) => {
-      if (maker !== "all" && item.makerSlug !== maker) return false;
-      if (brand !== "all" && item.brand !== brand) return false;
-      if (!q) return true;
-      return [
-        item.engineCode,
-        item.maker,
-        item.fuelType,
-        item.brand,
-        item.oemNumber,
-        ...item.altOemNumbers,
-        ...item.applications,
-      ]
-        .join(" ")
-        .toLowerCase()
-        .includes(q);
-    });
-  }, [query, maker, brand]);
+    if (!q) return false;
+    return oem.toLowerCase() === q || engine.toLowerCase() === q;
+  };
 
   return (
     <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
@@ -38,23 +38,29 @@ export function OemReferenceTable() {
         <div className="flex flex-col items-start justify-between gap-3 sm:flex-row sm:items-center">
           <div>
             <h2 className="font-display text-lg font-bold text-slate-900">
-              Interactive OEM Cross-Reference Table
+              {t(
+                "OEM Cross-Reference & Oversize Finder",
+                "Таблица кросс-номеров OEM и размеров",
+                "جدول أرقام OEM والمقاسات الزائدة"
+              )}
             </h2>
             <p className="tabular-nums text-xs text-slate-500">
-              Showing {rows.length} of {PRODUCTS.length} highlighted engine
-              references — click any OEM number to copy
+              {t(
+                `Showing ${rows.length} of ${PRODUCTS.length} featured references (full list supplied on inquiry)`,
+                `Показано ${rows.length} из ${PRODUCTS.length} базовых позиций (полный список — по запросу)`,
+                `عرض ${rows.length} من أصل ${PRODUCTS.length} صنف مرجعي (القائمة الكاملة عند الطلب)`
+              )}
             </p>
           </div>
           <Link
             href="/products"
             className="inline-flex items-center gap-1 text-xs font-semibold text-blue-600 hover:text-blue-700"
           >
-            <span>Open Card Grid</span>
-            <ArrowRight className="h-3.5 w-3.5" />
+            <span>{t("Open Card Grid", "Сетка карточек", "عرض البطاقات")}</span>
+            <ArrowRight className="h-3.5 w-3.5 rtl:rotate-180" />
           </Link>
         </div>
 
-        {/* Inline instant filter controls */}
         <div className="mt-4 flex flex-col gap-3">
           <div className="flex items-center gap-2 rounded-lg border border-slate-300 bg-slate-50 px-3 py-2 focus-within:border-blue-600 focus-within:bg-white">
             <Search className="h-3.5 w-3.5 shrink-0 text-slate-400" />
@@ -62,7 +68,11 @@ export function OemReferenceTable() {
               type="text"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Filter by engine, OEM, or model..."
+              placeholder={t(
+                "Filter by engine, OEM, model, or size (+0.25)...",
+                "Фильтр по двигателю, OEM, модели или размеру (+0.25)...",
+                "تصفية حسب المحرك أو OEM أو الطراز أو المقاس (+0.25)..."
+              )}
               aria-label="Filter OEM cross-reference table"
               className="w-full bg-transparent text-xs text-slate-900 outline-none placeholder:text-slate-400"
             />
@@ -78,10 +88,10 @@ export function OemReferenceTable() {
             )}
           </div>
 
-          <div className="flex flex-wrap gap-1.5">
+          <div className="flex flex-wrap gap-1.5" dir="ltr">
             {(
               [
-                ["all", "All"],
+                ["all", t("All", "Все", "الكل")],
                 ["APC", "APC"],
                 ["KPR", "KPR"],
               ] as const
@@ -100,9 +110,26 @@ export function OemReferenceTable() {
               </button>
             ))}
             <span className="mx-0.5 self-center text-slate-200">|</span>
+            {SIZE_FILTER_OPTIONS.map((opt) => (
+              <button
+                key={opt.value}
+                type="button"
+                onClick={() => setSize(opt.value)}
+                className={`tabular-nums rounded-md px-2 py-1 text-[11px] font-bold transition-colors ${
+                  size === opt.value
+                    ? "bg-[#DC2626] text-white"
+                    : "bg-red-50/70 text-red-700 hover:bg-red-100"
+                }`}
+              >
+                {opt.value === "all"
+                  ? t("All Sizes", "Все размеры", "كل المقاسات")
+                  : opt.label}
+              </button>
+            ))}
+            <span className="mx-0.5 self-center text-slate-200">|</span>
             {(
               [
-                ["all", "All Makers"],
+                ["all", t("All Makers", "Все марки", "كل الشركات")],
                 ["hyundai", "Hyundai"],
                 ["kia", "Kia"],
                 ["gm-daewoo", "GM Daewoo"],
@@ -125,25 +152,15 @@ export function OemReferenceTable() {
         </div>
       </div>
 
-      {/* Mobile stacked OEM cards (<768px) — zero horizontal clipping */}
+      {/* Mobile stacked OEM cards */}
       <div className="divide-y divide-slate-100 md:hidden">
         {rows.length > 0 ? (
           rows.map((item) => {
-            const interest =
-              item.brand === "APC" ? "APC Pistons" : "KPR Rings";
-            const quoteHref = `/quote?interest=${encodeURIComponent(
-              interest
-            )}&oem=${encodeURIComponent(
-              item.oemNumber
-            )}&engine=${encodeURIComponent(
-              item.engineCode
-            )}&maker=${encodeURIComponent(
-              item.maker
-            )}&fuel=${encodeURIComponent(item.fuelType)}`;
+            const added = hasProductOem(item.oemNumber, item.brand);
             return (
               <div key={item.id} className="p-4">
                 <div className="flex items-center justify-between gap-2">
-                  <div className="flex items-center gap-2">
+                  <div className="flex flex-wrap items-center gap-1.5" dir="ltr">
                     <Link
                       href={`/products/${item.id}`}
                       className="tabular-nums font-display text-sm font-extrabold text-slate-900 hover:text-blue-600"
@@ -153,8 +170,10 @@ export function OemReferenceTable() {
                     <span
                       className={`rounded px-1.5 py-0.5 text-[10px] font-bold ${
                         item.brand === "APC"
-                          ? "bg-red-50 text-red-700"
-                          : "bg-blue-50 text-blue-700"
+                          ? "bg-[#672A24]/10 text-[#672A24]"
+                          : item.brand === "HDR"
+                          ? "bg-[#036EB8]/10 text-[#036EB8]"
+                          : "bg-red-50 text-[#DC2626]"
                       }`}
                     >
                       {item.brand}
@@ -163,113 +182,176 @@ export function OemReferenceTable() {
                       {item.maker} • {item.fuelType}
                     </span>
                   </div>
-                  <span className="tabular-nums text-[11px] font-semibold text-slate-600">
+                  <span className="ltr-val tabular-nums text-[11px] font-semibold text-slate-600">
                     Ø {item.boreSizeMm}
                   </span>
                 </div>
-                <div className="mt-2.5 flex items-center justify-between gap-2">
-                  <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-900">
-                    <span className="text-[11px] font-normal text-slate-400">
-                      OEM:
+                <div className="mt-1.5 flex flex-wrap gap-1" dir="ltr">
+                  {item.oversizeOptions.map((sz) => (
+                    <span
+                      key={sz}
+                      className="tabular-nums rounded border border-slate-200 bg-slate-50 px-1.5 py-0.5 text-[10px] font-semibold text-slate-700"
+                    >
+                      {sz}
                     </span>
+                  ))}
+                </div>
+                <div className="mt-2.5 flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-900" dir="ltr">
                     <span className="tabular-nums">{item.oemNumber}</span>
                     <CopyTextButton value={item.oemNumber} compact />
                   </div>
-                  <Link
-                    href={quoteHref}
-                    className="whitespace-nowrap text-xs font-bold text-[#DC2626] hover:text-[#B91C1C]"
+                  <button
+                    type="button"
+                    onClick={() =>
+                      addItem({
+                        productId: item.id,
+                        brand: item.brand,
+                        engineCode: item.engineCode,
+                        maker: item.maker,
+                        fuelType: item.fuelType,
+                        oemNumber: item.oemNumber,
+                        size: size !== "all" ? size : item.oversizeOptions[0] ?? "STD",
+                      })
+                    }
+                    className={`inline-flex items-center gap-1 rounded-md px-2.5 py-1 text-xs font-bold ${
+                      added
+                        ? "bg-emerald-50 text-emerald-700"
+                        : "bg-[#DC2626] text-white"
+                    }`}
                   >
-                    Inquire →
-                  </Link>
+                    {added ? <Check className="h-3 w-3" /> : <Plus className="h-3 w-3" />}
+                    <span>{added ? t("Added", "В списке", "أُضيف") : t("Quote List", "В запрос", "أضف للسعر")}</span>
+                  </button>
                 </div>
               </div>
             );
           })
         ) : (
           <div className="px-4 py-10 text-center text-xs text-slate-500">
-            No matching references in this sample table.{" "}
+            {t("No matching featured reference.", "Совпадений не найдено.", "لا توجد نتائج مطابقة.")}{" "}
             <Link
               href={`/quote${query ? `?oem=${encodeURIComponent(query)}` : ""}`}
               className="font-semibold text-[#DC2626] hover:underline"
             >
-              Ask export sales to check {query ? `"${query}"` : "your OEM list"} →
+              {t("Send photo / OEM check →", "Запросить по фото / OEM →", "أرسل صورة / رقم OEM →")}
             </Link>
           </div>
         )}
       </div>
 
-      {/* Desktop structured OEM table (>=768px) */}
-      <div className="hidden overflow-x-auto md:block">
+      {/* Desktop table */}
+      <div className="hidden overflow-x-auto md:block" dir="ltr">
         <table className="w-full text-left text-xs">
           <thead className="bg-slate-50 text-[11px] font-bold uppercase tracking-wider text-slate-500">
             <tr>
-              <th className="px-4 py-3">Engine</th>
-              <th className="px-4 py-3">Maker</th>
-              <th className="px-4 py-3">Fuel</th>
-              <th className="px-4 py-3">Line</th>
-              <th className="px-4 py-3">OEM Part No.</th>
-              <th className="px-4 py-3">Bore</th>
-              <th className="px-4 py-3 text-right">Action</th>
+              <th className="px-3.5 py-3">{t("Engine", "Двигатель", "المحرك")}</th>
+              <th className="px-3.5 py-3">{t("Maker / Fuel", "Марка / Топливо", "الشركة / الوقود")}</th>
+              <th className="px-3.5 py-3">{t("Line", "Линия", "الفئة")}</th>
+              <th className="px-3.5 py-3">{t("OEM Part No.", "Номер OEM", "رقم OEM")}</th>
+              <th className="px-3.5 py-3">{t("Sizes", "Размеры", "المقاسات")}</th>
+              <th className="px-3.5 py-3 text-right">{t("Quote Action", "Запрос", "إجراء التسعير")}</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-100">
             {rows.length > 0 ? (
               rows.map((item) => {
-                const interest =
-                  item.brand === "APC" ? "APC Pistons" : "KPR Rings";
-                const quoteHref = `/quote?interest=${encodeURIComponent(
-                  interest
-                )}&oem=${encodeURIComponent(
-                  item.oemNumber
-                )}&engine=${encodeURIComponent(
-                  item.engineCode
-                )}&maker=${encodeURIComponent(
-                  item.maker
-                )}&fuel=${encodeURIComponent(item.fuelType)}`;
+                const exact = isExactMatch(item.oemNumber, item.engineCode);
+                const added = hasProductOem(item.oemNumber, item.brand);
                 return (
                   <tr
                     key={item.id}
-                    className="transition-colors hover:bg-slate-50"
+                    className={`transition-colors hover:bg-slate-50 ${
+                      exact ? "bg-blue-50/40" : ""
+                    }`}
                   >
-                    <td className="tabular-nums px-4 py-2.5 font-bold text-slate-900">
+                    <td className="tabular-nums px-3.5 py-2.5 font-bold text-slate-900">
                       <Link
                         href={`/products/${item.id}`}
                         className="hover:text-blue-600 hover:underline"
                       >
                         {item.engineCode}
                       </Link>
+                      {exact && (
+                        <span className="ml-1.5 rounded bg-emerald-100 px-1.5 py-0.5 text-[9px] font-bold text-emerald-800">
+                          {t("EXACT", "ТОЧНО", "مطابق")}
+                        </span>
+                      )}
+                      <div className="text-[10px] font-normal text-slate-500">
+                        Ø {item.boreSizeMm}
+                      </div>
                     </td>
-                    <td className="px-4 py-2.5 text-slate-700">{item.maker}</td>
-                    <td className="px-4 py-2.5 text-slate-600">
-                      {item.fuelType}
+                    <td className="px-3.5 py-2.5 text-slate-700">
+                      <div>{item.maker}</div>
+                      <div className="text-[10px] text-slate-500">
+                        {item.fuelType}
+                      </div>
                     </td>
-                    <td className="px-4 py-2.5">
+                    <td className="px-3.5 py-2.5">
                       <span
                         className={`rounded px-1.5 py-0.5 text-[10px] font-bold ${
                           item.brand === "APC"
-                            ? "bg-red-50 text-red-700"
-                            : "bg-blue-50 text-blue-700"
+                            ? "bg-[#672A24]/10 text-[#672A24]"
+                            : item.brand === "HDR"
+                            ? "bg-[#036EB8]/10 text-[#036EB8]"
+                            : "bg-red-50 text-[#DC2626]"
                         }`}
                       >
                         {item.brand}
                       </span>
                     </td>
-                    <td className="tabular-nums px-4 py-2.5">
+                    <td className="tabular-nums px-3.5 py-2.5">
                       <div className="flex items-center gap-1.5 font-semibold text-slate-900">
                         <span>{item.oemNumber}</span>
                         <CopyTextButton value={item.oemNumber} compact />
                       </div>
                     </td>
-                    <td className="tabular-nums px-4 py-2.5 text-slate-600">
-                      {item.boreSizeMm}
+                    <td className="tabular-nums px-3.5 py-2.5">
+                      <div className="flex flex-wrap gap-1">
+                        {item.oversizeOptions.map((sz) => (
+                          <span
+                            key={sz}
+                            className="rounded border border-slate-200 bg-slate-50 px-1.5 py-0.5 text-[10px] font-semibold text-slate-700"
+                          >
+                            {sz.replace(" mm", "")}
+                          </span>
+                        ))}
+                      </div>
                     </td>
-                    <td className="px-4 py-2.5 text-right">
-                      <Link
-                        href={quoteHref}
-                        className="font-semibold text-[#DC2626] hover:text-[#B91C1C] hover:underline"
+                    <td className="px-3.5 py-2.5 text-right">
+                      <button
+                        type="button"
+                        onClick={() =>
+                          addItem({
+                            productId: item.id,
+                            brand: item.brand,
+                            engineCode: item.engineCode,
+                            maker: item.maker,
+                            fuelType: item.fuelType,
+                            oemNumber: item.oemNumber,
+                            size:
+                              size !== "all"
+                                ? size
+                                : item.oversizeOptions[0] ?? "STD",
+                          })
+                        }
+                        className={`inline-flex items-center gap-1 whitespace-nowrap rounded-md px-2.5 py-1.5 text-[11px] font-bold transition-colors ${
+                          added
+                            ? "border border-emerald-300 bg-emerald-50 text-emerald-700"
+                            : "bg-[#DC2626] text-white hover:bg-[#B91C1C]"
+                        }`}
                       >
-                        Inquire →
-                      </Link>
+                        {added ? (
+                          <Check className="h-3 w-3" />
+                        ) : (
+                          <Plus className="h-3 w-3" />
+                        )}
+                        <span>
+                          {added
+                            ? t("In Quote List", "В списке", "تمت الإضافة")
+                            : t("Add to Quote", "В запрос", "أضف للتسعير")}
+                        </span>
+                      </button>
                     </td>
                   </tr>
                 );
@@ -277,15 +359,19 @@ export function OemReferenceTable() {
             ) : (
               <tr>
                 <td
-                  colSpan={7}
+                  colSpan={6}
                   className="px-4 py-10 text-center text-xs text-slate-500"
                 >
-                  No matching references in this sample table.{" "}
+                  {t("No matching featured reference found.", "Совпадений не найдено.", "لا توجد نتائج مطابقة.")}{" "}
                   <Link
                     href={`/quote${query ? `?oem=${encodeURIComponent(query)}` : ""}`}
                     className="font-semibold text-[#DC2626] hover:underline"
                   >
-                    Ask export sales to check {query ? `"${query}"` : "your OEM list"} →
+                    {t(
+                      `Ask export sales to check ${query ? `"${query}"` : "your OEM / photo"} →`,
+                      `Запросить проверку ${query ? `"${query}"` : "OEM / фото"} →`,
+                      `اطلب التحقق من ${query ? `"${query}"` : "الرقم / الصورة"} →`
+                    )}
                   </Link>
                 </td>
               </tr>
